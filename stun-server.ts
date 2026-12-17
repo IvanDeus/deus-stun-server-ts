@@ -114,7 +114,7 @@ function parseStunMessage(data: Buffer): ParsedStunMessage | null {
   return { type, length, transactionId, attributes: data.subarray(20) };
 }
 
-function createXorMappedAddress(family: number, port: number, address: string, transactionId: Buffer): Buffer {
+function createXorMappedAddress(family: number, port: number, address: string): Buffer {
   // Structure: Type (2) + Length (2) + Reserved (1) + Family (1) + X-Port (2) + X-Address (4)
   const buf = Buffer.alloc(12); 
   // Attribute Header
@@ -127,18 +127,11 @@ function createXorMappedAddress(family: number, port: number, address: string, t
   const xorPort = port ^ (STUN_MAGIC_COOKIE >> 16);
   buf.writeUInt16BE(xorPort, 6);
   // XOR Address (IPv4)
-  // Note: The original logic XORs against Cookie AND TransactionID. 
-  // Standard RFC5389 for IPv4 usually only XORs against the Cookie.
-  // I have kept your original logic intact to ensure client compatibility.
+  // RFC 5389: for IPv4, the address is XORed with the magic cookie only.
   const addrBytes = address.split('.').map(Number);
   const addrBuf = Buffer.from(addrBytes);
-  // XOR with Magic Cookie
   for (let i = 0; i < 4; i++) {
     addrBuf[i] ^= (STUN_MAGIC_COOKIE >> (24 - i * 8)) & 0xFF;
-  }
-  // XOR with Transaction ID (from original script)
-  for (let i = 0; i < transactionId.length && i < 4; i++) {
-     addrBuf[i] ^= transactionId[i];
   }
   addrBuf.copy(buf, 8);
   return buf;
@@ -196,7 +189,7 @@ server.on('message', (msg: Buffer, rinfo: RemoteInfo) => {
   }
   // 3. Create Attribute (XOR-MAPPED-ADDRESS)
   const family = 1; // IPv4
-  const xorAttr = createXorMappedAddress(family, rinfo.port, rinfo.address, parsed.transactionId);
+  const xorAttr = createXorMappedAddress(family, rinfo.port, rinfo.address);
   // 4. Create Response
   const response = createStunResponse(STUN_BINDING_RESPONSE, parsed.transactionId, [xorAttr]);
   // 5. Send 

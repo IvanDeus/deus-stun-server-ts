@@ -9,6 +9,18 @@ All notable changes to `deus-stun-server-ts` are documented in this file.
 
 ## [Unreleased] - 2026-09-26
 
+### Added
+- Added `test-stun.ts`, a self-contained local UDP test that starts the server
+  on a temporary port and verifies STUN Binding Responses, mapped addresses and
+  ports, and malformed-packet handling.
+- Documented how to run local tests in `README.md`.
+
+### Fixed
+- Fixed `XOR-MAPPED-ADDRESS` encoding for IPv4: address bytes are now XORed
+  only with the STUN magic cookie per RFC 5389 (previously also XORed with the
+  first 4 bytes of the transaction ID, corrupting the mapped address for
+  standard STUN clients).
+
 ### Changed
 - Replaced per-call timestamp helpers in `stun-server.ts` with a centralized
   `logger.ts` module that patches `console.log/info/warn/error/debug` to prefix

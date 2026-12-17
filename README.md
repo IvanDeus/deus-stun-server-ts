@@ -20,6 +20,17 @@ Start the server with:
 bun run stun-server.ts
 ```
 
+## Testing Locally  
+Run the self-contained STUN test script:
+```bash
+bun run test-stun.ts
+```
+
+The script starts `stun-server.ts` on a temporary `127.0.0.1` UDP port (without changing `.env`), then verifies:
+- A valid STUN Binding Request receives a Binding Success Response with the echoed transaction ID and a correct `XOR-MAPPED-ADDRESS` (client IP and port).
+- Different clients get their own mapped ports.
+- Malformed and non-binding packets are ignored.
+
 ## Production Deployment with PM2  
 For process management in production environments, create an `ecosystem.config.js` file:  
 
