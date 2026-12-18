@@ -1,5 +1,15 @@
 LOG_TZ=Europe/Berlin
+
+# Bind addresses — the server picks its mode from these two values:
+#   bindIp set,  bindIp6 empty -> IPv4 only
+#   bindIp empty, bindIp6 set  -> IPv6 only
+#   both set                   -> dual-stack (udp4 + udp6 in parallel on bindPort)
+#   both empty                 -> startup error
+# IPv4 address for the udp4 socket ("0.0.0.0" = all interfaces).
 bindIp="0.0.0.0"
+# IPv6 address for the udp6 socket ("::" = all interfaces).
+bindIp6="::"
+
 bindPort="3478"
 maxRequests="15000"
 timeWindowMs="10000"
